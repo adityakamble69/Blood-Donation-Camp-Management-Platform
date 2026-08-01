@@ -1,0 +1,128 @@
+{
+  "info": {
+    "name": "lifeline API",
+    "description": "Phase 1 — health check + donor registration endpoints. Add a request per endpoint as Mohit builds more (see architecture.md API Contract table).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000" },
+    { "key": "donor_token", "value": "" },
+    { "key": "hospital_token", "value": "" },
+    { "key": "admin_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/health"
+      }
+    },
+    {
+      "name": "Register Donor",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Rahul Sharma\",\n  \"blood_group\": \"O+\",\n  \"phone\": \"+919876543210\",\n  \"email\": \"rahul@example.com\",\n  \"city\": \"Nashik\",\n  \"latitude\": 19.9975,\n  \"longitude\": 73.7898\n}"
+        },
+        "url": "{{base_url}}/api/donors"
+      }
+    },
+    {
+      "name": "Get Donor by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/donors/1"
+      }
+    },
+    {
+      "name": "Get My Profile (Donor)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{donor_token}}" }],
+        "url": "{{base_url}}/api/donors/me",
+        "description": "Phase 6c-1. Set donor_token to the token returned by Auth > Donor Signup or Signin first."
+      }
+    },
+    {
+      "name": "Update My Availability (Donor)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{donor_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"is_available\": false\n}"
+        },
+        "url": "{{base_url}}/api/donors/me",
+        "description": "Phase 6c-1. Toggle the signed-in donor's own availability."
+      }
+    },
+    {
+      "name": "Get My Requests (Hospital)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{hospital_token}}" }],
+        "url": "{{base_url}}/api/hospitals/me/requests",
+        "description": "Phase 6d. Set hospital_token to the token returned by Auth > Hospital Signup or Signin first. Returns { hospital, emergency_requests (with notified_count), camps (with registered_count) }."
+      }
+    },
+    {
+      "name": "Get Platform Stats (Admin)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+        "url": "{{base_url}}/api/admin/stats",
+        "description": "Phase 6e. Set admin_token via Auth > Signin with a seeded admin account (see backend/scripts/seedAdmin.js)."
+      }
+    },
+    {
+      "name": "List Donors (Admin)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+        "url": "{{base_url}}/api/admin/donors",
+        "description": "Phase 6e. All donors, unfiltered (unlike the public Phase 3 search)."
+      }
+    },
+    {
+      "name": "Update Donor Availability (Admin)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"is_available\": false\n}" },
+        "url": "{{base_url}}/api/admin/donors/1",
+        "description": "Phase 6e. Admin-level activate/deactivate for any donor by id."
+      }
+    },
+    {
+      "name": "List Hospitals (Admin)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+        "url": "{{base_url}}/api/admin/hospitals",
+        "description": "Phase 6e. All hospitals with their account email."
+      }
+    },
+    {
+      "name": "Verify Hospital (Admin)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"is_verified\": true\n}" },
+        "url": "{{base_url}}/api/admin/hospitals/1/verify",
+        "description": "Phase 6e. Manual admin verification toggle for a hospital by id."
+      }
+    }
+  ]
+}
