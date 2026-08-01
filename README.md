@@ -1,19 +1,5 @@
 # 🩸 Lifeline
 
-**Team ID:** CX040  
-**Team Name:** Syntax Squad
-
----
-
-# 👥 Team Members
-
-| Name | Role |
-|------|------|
-| **Aditya Kamble** | Team Lead, Database, Integration |
-| **Yasshree** | Frontend Developer |
-| **Mohit** | Backend Developer |
-| **Vaishnavi** | Testing, Documentation & Deployment |
-
 ---
 
 # 📌 Problem Statement
@@ -171,9 +157,9 @@ lifeline/
 | Database Design | ✅ Completed |
 | Backend APIs | ✅ Completed |
 | Frontend UI | ✅ Completed |
-| Testing | ⏳ Pending |
-| Deployment | ⏳ Pending |
+| Testing | ✅ Completed |
+| Deployment | ✅ Completed |
 
 ---
 
-## ❤️ Built for CODEX Hackfest 2026 by Syntax Squad
+## ❤️ Built for CODEX Hackfest 2026
