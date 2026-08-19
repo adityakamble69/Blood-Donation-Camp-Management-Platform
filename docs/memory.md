@@ -788,3 +788,93 @@ Demo Polish, which is still outstanding):**
 - If the HTML template changes again, regenerate `docs/email-preview.html`
   to match (it's just a hardcoded sample, doesn't auto-update from
   `notifyService.js`).
+---
+
+## 2026-08-19 — Phase 7A complete (Patient Authentication & Data Model)
+
+**Completed:**
+- `database/schema.sql`: `users.role` ENUM gained `'patient'`. New `patients`
+  table (id, user_id UNIQUE FK, name, contact_phone, city, address,
+  emergency_contact) — mirrors `hospitals`' shape per architecture.md's
+  Phase 7 schema, no lat/lng (patients don't need their own location, the
+  emergency request they submit already carries city/lat-lng).
+  **Also fixed real schema drift found while in here**: `notifications_log`
+  table and `created_by_user_id` columns on `camps`/`emergency_requests`
+  were referenced by backend code since Phase 4/6d but had never actually
+  been added to this file — a fresh `schema.sql` run would have broken
+  notifications and hospital attribution. Restored both, with FKs/indexes,
+  and updated the DROP order at the top accordingly.
+- Backend: `models/Patient.js` (new — `createPatient`, `findPatientByUserId`,
+  `findPatientById`, same shape as `Hospital.js`).
+  `middleware/validateRequest.js`: added `validatePatientSignup` (name,
+  contact_phone, city, email, password required; address, emergency_contact
+  optional — no lat/lng, matches the schema decision above).
+  `controllers/authController.js`: added `patientSignup` (same
+  users+profile one-transaction pattern as donor/hospital signup); `me()`
+  now also resolves a `patients` profile for `role === 'patient'`.
+  `routes/authRoutes.js`: `POST /api/auth/patient/signup`.
+  New `controllers/patientController.js` + `routes/patientRoutes.js`:
+  `GET /api/patients/me` (`requireAuth` + `requireRole('patient')`) returns
+  `{ patient, emergency_requests }` — the requests reuse
+  `findEmergencyRequestsByCreatedByUserId` from Phase 6d as-is, since
+  `created_by_user_id` is already a generic `users.id` reference, not
+  hospital-specific. **Zero changes needed to emergency-request creation**:
+  `optionalAuth` on `POST /api/emergency-requests` already attributes the
+  request to whichever role is signed in, so a patient submitting the
+  existing public Emergency form while logged in gets linked automatically.
+  Mounted `/api/patients` in `app.js`.
+- Frontend: `lib/api/auth.js` — added `patientSignup`. New
+  `lib/api/patients.js` — `getMyProfile`.
+  `routes/auth/Login.svelte` — added a Patient role card (grid now
+  `sm:grid-cols-2 lg:grid-cols-4` to fit all 4 roles cleanly).
+  `routes/auth/AuthForm.svelte` — patient signup fields (name, phone, city,
+  optional address/emergency contact), client-side validation, payload
+  construction, `DASHBOARD_BY_ROLE.patient`.
+  `lib/components/RouteGuard.svelte` / `Navbar.svelte` — added
+  `patient: '/patient/dashboard'` to their role→dashboard maps.
+  New `routes/patient/PatientDashboard.svelte` — profile summary (name,
+  city, phone, address, emergency contact) + list of emergency requests
+  submitted from this account (blood group, units, city, status badge,
+  notified count) + a "New emergency request" shortcut to `/emergency` +
+  sign out. Same loading/retry pattern as `DonorDashboard.svelte`. This is
+  the 7A-scoped placeholder-with-real-data version — request creation from
+  inside the dashboard, cancel/close, and full lifecycle tracking are
+  Phase 7B, not built here (matches how Donor/Hospital dashboards were
+  staged across 6a/6b → 6c/6d).
+  `App.svelte`: imported `PatientDashboard`, added `/patient/dashboard`
+  route branch, and widened the `authFormMatch` regex to
+  `donor|patient|hospital|admin` so `/login/patient` resolves.
+- Verified: `node --check` clean on every new/edited backend file.
+  `vite build` compiles clean (139 modules, no errors) — needed the same
+  `npm install lightningcss-linux-x64-gnu` fix already logged for this
+  Linux environment (2026-07-31 Phase 6a+6b entry), nothing new.
+
+**Currently working on / left off at:**
+- Nothing broken; clean stopping point at end of Phase 7A.
+- **Not yet tested against a real MySQL/MariaDB instance in this session**
+  — no local DB running here. Needs a full re-run of `database/schema.sql`
+  (this drops and recreates every table, including the notifications_log
+  fix above) before Phase 7A is testable end-to-end: patient signup →
+  `GET /api/patients/me` (empty `emergency_requests`) → submit an emergency
+  request while signed in as that patient → `GET /api/patients/me` again
+  (request now shows up, linked via `created_by_user_id`) → sign out →
+  submit another request anonymously → confirm it does NOT show up under
+  any patient's dashboard (no account linked).
+- No `patient_token` Postman variable/requests added yet — whoever tests
+  this next should add "Patient Signup" and "Get My Profile (Patient)" to
+  `docs/postman_collection.json`, same as the `donor_token`/`hospital_token`
+  pattern already there.
+
+**Next step (Phase 7B — Patient Dashboard, per phases.md):**
+- Overview cards (active/completed/cancelled request counts).
+- Create emergency request *from inside* the dashboard (reuse
+  `EmergencyRequest.svelte`'s form, prefill from the patient profile —
+  same prefill pattern `HospitalDashboard.svelte` already uses).
+- Request detail page + lifecycle/status timeline.
+- Cancel/close request (needs a new `PATCH /api/emergency-requests/:id/status`
+  endpoint — not built yet, currently there's no way to change a request's
+  status at all post-creation).
+- Profile edit (`PATCH /api/patients/me` — not built in 7A, same reasoning
+  as donor/hospital: keep signup/read-only in the auth phase, edit comes
+  with the dashboard phase).
+- Then 7C (Donor Emergency Inbox) per the doc's suggested build order.

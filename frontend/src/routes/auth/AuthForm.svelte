@@ -1,14 +1,15 @@
 <script>
-  import { donorSignup, hospitalSignup, signin } from '../../lib/api/auth.js';
+  import { donorSignup, hospitalSignup, patientSignup, signin } from '../../lib/api/auth.js';
   import { authStore } from '../../lib/stores/authStore.js';
   import { navigate } from '../../lib/stores/router.js';
 
-  export let role; // 'donor' | 'hospital' | 'admin'
+  export let role; // 'donor' | 'patient' | 'hospital' | 'admin'
 
   const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
-  const ROLE_LABEL = { donor: 'Donor', hospital: 'Hospital', admin: 'Admin' };
+  const ROLE_LABEL = { donor: 'Donor', patient: 'Patient', hospital: 'Hospital', admin: 'Admin' };
   const DASHBOARD_BY_ROLE = {
     donor: '/donor/dashboard',
+    patient: '/patient/dashboard',
     hospital: '/hospital/dashboard',
     admin: '/admin/dashboard',
   };
@@ -37,6 +38,12 @@
   let hospitalName = '';
   let contactPhone = '';
   let address = '';
+
+  // Patient signup fields (Phase 7A)
+  let patientName = '';
+  let patientPhone = '';
+  let patientAddress = '';
+  let emergencyContact = '';
 
   let submitting = false;
   let errorMessage = '';
@@ -92,6 +99,15 @@
     return '';
   }
 
+  function validatePatientSignup() {
+    if (!patientName.trim()) return 'Please enter your name.';
+    if (!patientPhone.trim()) return 'Please enter a phone number.';
+    if (!city.trim()) return 'Please enter your city.';
+    if (!email.trim()) return 'Please enter your email.';
+    if (!password || password.length < 6) return 'Password must be at least 6 characters.';
+    return '';
+  }
+
   async function handleSubmit() {
     errorMessage = '';
 
@@ -99,6 +115,7 @@
     if (mode === 'signin') clientError = validateSignin();
     else if (role === 'donor') clientError = validateDonorSignup();
     else if (role === 'hospital') clientError = validateHospitalSignup();
+    else if (role === 'patient') clientError = validatePatientSignup();
 
     if (clientError) {
       errorMessage = clientError;
@@ -139,6 +156,17 @@
           payload.longitude = longitude;
         }
         result = await hospitalSignup(payload);
+      } else if (role === 'patient') {
+        const payload = {
+          name: patientName.trim(),
+          contact_phone: patientPhone.trim(),
+          city: city.trim(),
+          email: email.trim(),
+          password,
+        };
+        if (patientAddress.trim()) payload.address = patientAddress.trim();
+        if (emergencyContact.trim()) payload.emergency_contact = emergencyContact.trim();
+        result = await patientSignup(payload);
       }
 
       // Signin lets the account's actual role decide where to land — a
@@ -249,6 +277,59 @@
             type="text"
             bind:value={address}
             placeholder="123 MG Road"
+            class="w-full bg-white/5 border border-white/15 rounded-lg px-4 py-3 outline-none focus:border-[var(--color-vital)] transition-colors"
+          />
+        </div>
+      {/if}
+
+      {#if mode === 'signup' && role === 'patient'}
+        <div>
+          <label for="patientName" class="block text-sm text-white/65 mb-2">Full name</label>
+          <input
+            id="patientName"
+            type="text"
+            bind:value={patientName}
+            placeholder="Your name, or the patient's"
+            class="w-full bg-white/5 border border-white/15 rounded-lg px-4 py-3 outline-none focus:border-[var(--color-vital)] transition-colors"
+          />
+        </div>
+        <div>
+          <label for="patientPhone" class="block text-sm text-white/65 mb-2">Phone</label>
+          <input
+            id="patientPhone"
+            type="tel"
+            bind:value={patientPhone}
+            placeholder="+91 98765 43210"
+            class="w-full bg-white/5 border border-white/15 rounded-lg px-4 py-3 outline-none focus:border-[var(--color-vital)] transition-colors"
+          />
+        </div>
+        <div>
+          <label for="city" class="block text-sm text-white/65 mb-2">City</label>
+          <input
+            id="city"
+            type="text"
+            bind:value={city}
+            placeholder="Nashik"
+            class="w-full bg-white/5 border border-white/15 rounded-lg px-4 py-3 outline-none focus:border-[var(--color-vital)] transition-colors"
+          />
+        </div>
+        <div>
+          <label for="patientAddress" class="block text-sm text-white/65 mb-2">Address <span class="text-white/40">(optional)</span></label>
+          <input
+            id="patientAddress"
+            type="text"
+            bind:value={patientAddress}
+            placeholder="123 MG Road"
+            class="w-full bg-white/5 border border-white/15 rounded-lg px-4 py-3 outline-none focus:border-[var(--color-vital)] transition-colors"
+          />
+        </div>
+        <div>
+          <label for="emergencyContact" class="block text-sm text-white/65 mb-2">Emergency contact <span class="text-white/40">(optional)</span></label>
+          <input
+            id="emergencyContact"
+            type="text"
+            bind:value={emergencyContact}
+            placeholder="A relative's name/phone to notify"
             class="w-full bg-white/5 border border-white/15 rounded-lg px-4 py-3 outline-none focus:border-[var(--color-vital)] transition-colors"
           />
         </div>

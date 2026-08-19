@@ -1,7 +1,12 @@
 import { Router } from 'express';
-import { donorSignup, hospitalSignup, signin, me } from '../controllers/authController.js';
+import { donorSignup, hospitalSignup, patientSignup, signin, me } from '../controllers/authController.js';
 import { requireAuth } from '../middleware/auth.js';
-import { validateDonorSignup, validateHospitalSignup, validateSignin } from '../middleware/validateRequest.js';
+import {
+  validateDonorSignup,
+  validateHospitalSignup,
+  validatePatientSignup,
+  validateSignin,
+} from '../middleware/validateRequest.js';
 
 const router = Router();
 
@@ -9,6 +14,8 @@ const router = Router();
 // seeded directly in the DB by Aditya, never created through the UI/API.
 router.post('/donor/signup', validateDonorSignup, donorSignup);
 router.post('/hospital/signup', validateHospitalSignup, hospitalSignup);
+// Phase 7A — patient signup, same shape as donor/hospital.
+router.post('/patient/signup', validatePatientSignup, patientSignup);
 router.post('/signin', validateSignin, signin);
 router.get('/me', requireAuth, me);
 

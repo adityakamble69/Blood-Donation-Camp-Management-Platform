@@ -8,6 +8,11 @@ export function hospitalSignup(payload) {
   return apiRequest('/auth/hospital/signup', { method: 'POST', body: payload });
 }
 
+// Phase 7A
+export function patientSignup(payload) {
+  return apiRequest('/auth/patient/signup', { method: 'POST', body: payload });
+}
+
 // Same endpoint for donor/hospital/admin — backend returns whatever role
 // matches the email, we route based on the response.
 export function signin(payload) {

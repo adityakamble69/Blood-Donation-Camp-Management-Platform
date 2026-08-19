@@ -6,6 +6,7 @@ import emergencyRoutes from './routes/emergencyRoutes.js';
 import statsRoutes from './routes/statsRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import hospitalRoutes from './routes/hospitalRoutes.js';
+import patientRoutes from './routes/patientRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 
 const app = express();
@@ -35,6 +36,9 @@ app.use('/api/auth', authRoutes);
 
 // Phase 6d — Hospital dashboard (requests + camps this hospital created)
 app.use('/api/hospitals', hospitalRoutes);
+
+// Phase 7A — Patient signup/profile (emergency requests this patient submitted)
+app.use('/api/patients', patientRoutes);
 
 // Phase 6e — Admin dashboard (platform stats, donor + hospital management)
 app.use('/api/admin', adminRoutes);

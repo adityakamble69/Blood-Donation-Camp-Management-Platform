@@ -9,6 +9,12 @@
       showSignup: true,
     },
     {
+      key: 'patient',
+      label: 'Patient',
+      blurb: 'Create an emergency blood request, find nearby donors, and track it through to completion.',
+      showSignup: true,
+    },
+    {
       key: 'hospital',
       label: 'Hospital',
       blurb: 'Post emergency requests, organize camps, and see who\u2019s been notified.',
@@ -40,7 +46,7 @@
     <h1 class="text-3xl sm:text-5xl font-medium tracking-tight mb-3">Who's signing in?</h1>
     <p class="text-white/65 mb-12">Pick your role to sign in or create an account.</p>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       {#each ROLES as r}
         <div
           class="rounded-2xl border-l-2 border-[var(--color-vital)] bg-white/5 border border-white/10 backdrop-blur-sm p-6 flex flex-col"

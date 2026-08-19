@@ -4,6 +4,7 @@
 
   const DASHBOARD_BY_ROLE = {
     donor: '/donor/dashboard',
+    patient: '/patient/dashboard',
     hospital: '/hospital/dashboard',
     admin: '/admin/dashboard',
   };

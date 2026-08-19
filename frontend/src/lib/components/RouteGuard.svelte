@@ -5,10 +5,11 @@
   import { authStore } from '../stores/authStore.js';
   import { navigate } from '../stores/router.js';
 
-  export let role; // 'donor' | 'hospital' | 'admin' — the role this route requires
+  export let role; // 'donor' | 'patient' | 'hospital' | 'admin' — the role this route requires
 
   const DASHBOARD_BY_ROLE = {
     donor: '/donor/dashboard',
+    patient: '/patient/dashboard',
     hospital: '/hospital/dashboard',
     admin: '/admin/dashboard',
   };

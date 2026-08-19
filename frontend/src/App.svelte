@@ -10,6 +10,7 @@
   import Login from './routes/auth/Login.svelte';
   import AuthForm from './routes/auth/AuthForm.svelte';
   import DonorDashboard from './routes/donor/DonorDashboard.svelte';
+  import PatientDashboard from './routes/patient/PatientDashboard.svelte';
   import HospitalDashboard from './routes/hospital/HospitalDashboard.svelte';
   import CreateCamp from './routes/hospital/CreateCamp.svelte';
   import AdminDashboard from './routes/admin/AdminDashboard.svelte';
@@ -20,8 +21,8 @@
   // router.js's "keep it minimal" note.
   // Phase 4: emergency request route added.
   $: campDetailMatch = $currentPath.match(/^\/camps\/(\d+)$/);
-  // Phase 6b: /login/:role matches donor, hospital, or admin only.
-  $: authFormMatch = $currentPath.match(/^\/login\/(donor|hospital|admin)(?:\?.*)?$/);
+  // Phase 6b: /login/:role matches donor, patient, hospital, or admin only.
+  $: authFormMatch = $currentPath.match(/^\/login\/(donor|patient|hospital|admin)(?:\?.*)?$/);
 </script>
 
 <Navbar />
@@ -44,6 +45,8 @@
   {/key}
 {:else if $currentPath === '/donor/dashboard'}
   <DonorDashboard />
+{:else if $currentPath === '/patient/dashboard'}
+  <PatientDashboard />
 {:else if $currentPath === '/hospital/dashboard'}
   <HospitalDashboard />
 {:else if $currentPath === '/hospital/camps/new'}

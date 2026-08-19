@@ -401,6 +401,48 @@ export function validateHospitalSignup(req, res, next) {
 }
 
 /**
+ * Validates the body of POST /api/auth/patient/signup (Phase 7A).
+ * Required: name, contact_phone, city, email, password.
+ * Optional: address, emergency_contact — no lat/lng, patients table doesn't
+ * carry one (see database/schema.sql's Phase 7A comment).
+ */
+export function validatePatientSignup(req, res, next) {
+  const { name, contact_phone, city, address, email, password, emergency_contact } = req.body || {};
+  const errors = [];
+
+  if (isBlank(name)) errors.push('name is required');
+  else if (String(name).trim().length > 100) errors.push('name must be at most 100 characters');
+
+  if (isBlank(contact_phone)) errors.push('contact_phone is required');
+  else if (!PHONE_RE.test(String(contact_phone).trim())) errors.push('contact_phone format looks invalid');
+
+  if (isBlank(city)) errors.push('city is required');
+  else if (String(city).trim().length > 100) errors.push('city must be at most 100 characters');
+
+  if (!isBlank(address) && String(address).trim().length > 255) {
+    errors.push('address must be at most 255 characters');
+  }
+
+  if (!isBlank(emergency_contact) && String(emergency_contact).trim().length > 150) {
+    errors.push('emergency_contact must be at most 150 characters');
+  }
+
+  if (isBlank(email)) errors.push('email is required');
+  else if (!EMAIL_RE.test(String(email).trim())) errors.push('email format looks invalid');
+
+  if (isBlank(password)) errors.push('password is required');
+  else if (String(password).length < MIN_PASSWORD_LENGTH) {
+    errors.push(`password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+  }
+
+  if (errors.length) {
+    return res.status(400).json({ success: false, data: null, message: errors.join('; ') });
+  }
+
+  next();
+}
+
+/**
  * Validates the body of POST /api/auth/signin.
  * Same endpoint for all roles (donor/hospital/admin) — role comes back from
  * whatever the DB says, frontend routes based on the response.

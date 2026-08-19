@@ -2,6 +2,7 @@ import pool from '../config/db.js';
 import { createUser, findUserByEmail, findUserById } from '../models/User.js';
 import { createDonor, findDonorByUserId } from '../models/Donor.js';
 import { createHospital, findHospitalByUserId } from '../models/Hospital.js';
+import { createPatient, findPatientByUserId } from '../models/Patient.js';
 import { hashPassword, verifyPassword, signToken } from '../services/authService.js';
 
 // POST /api/auth/donor/signup
@@ -100,6 +101,55 @@ export async function hospitalSignup(req, res, next) {
   }
 }
 
+// POST /api/auth/patient/signup
+// Phase 7A. Same one-transaction pattern as donorSignup/hospitalSignup —
+// creates a `users` row (role='patient') + a `patients` row together, so a
+// patient never ends up with one but not the other if something fails
+// mid-way. Public/anonymous emergency-request submission (Phase 4) is
+// completely untouched — this only adds an optional signed-in path on top.
+export async function patientSignup(req, res, next) {
+  const { name, email, password, contact_phone, city, address, emergency_contact } = req.body;
+  const normalizedEmail = String(email).trim().toLowerCase();
+
+  const connection = await pool.getConnection();
+  try {
+    const existing = await findUserByEmail(normalizedEmail);
+    if (existing) {
+      return res.status(409).json({ success: false, data: null, message: 'An account with this email already exists' });
+    }
+
+    const password_hash = await hashPassword(password);
+
+    await connection.beginTransaction();
+    const userId = await createUser({ email: normalizedEmail, password_hash, role: 'patient' }, connection);
+    const patientId = await createPatient(
+      {
+        user_id: userId,
+        name: String(name).trim(),
+        contact_phone: String(contact_phone).trim(),
+        city: String(city).trim(),
+        address: address ? String(address).trim() : null,
+        emergency_contact: emergency_contact ? String(emergency_contact).trim() : null,
+      },
+      connection
+    );
+    await connection.commit();
+
+    const token = signToken({ id: userId, role: 'patient', email: normalizedEmail });
+    const user = await findUserById(userId);
+    res.status(201).json({
+      success: true,
+      data: { token, user, patient_id: patientId },
+      message: 'Patient account created successfully',
+    });
+  } catch (err) {
+    await connection.rollback();
+    next(err);
+  } finally {
+    connection.release();
+  }
+}
+
 // POST /api/auth/signin
 // One endpoint for all roles — looks up by email, checks the password, and
 // returns whatever role the DB has. Frontend routes to the matching
@@ -144,6 +194,7 @@ export async function me(req, res, next) {
     let profile = null;
     if (user.role === 'donor') profile = (await findDonorByUserId(user.id)) || null;
     else if (user.role === 'hospital') profile = (await findHospitalByUserId(user.id)) || null;
+    else if (user.role === 'patient') profile = (await findPatientByUserId(user.id)) || null;
 
     res.json({ success: true, data: { user, profile }, message: 'Current user fetched successfully' });
   } catch (err) {
